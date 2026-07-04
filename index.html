@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сайт принцесски 👑</title>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+    <header class="top-bar">
+        <div class="status-badge">✨ Эстетика принцессы. </div>
+    </header>
+
+    <main class="main-hub">
+        
+        <div class="slider-container">
+            <button class="nav-arrow left" id="prevBtn">←</button>
+            
+            <div class="slider-track">
+                <div class="slide-card active" data-target="timer-info">
+                    <div class="card-glow"></div>
+                    <div class="slide-content">
+                        <img src="https://i.pinimg.com/736x/d4/5c/8a/d45c8aaf1f2b50ad1ae2295ec2bd7959.jpg" alt="Timer" class="slide-img">
+                        <div class="slide-text-wrapper">
+                            <span class="emoji">🌸</span>
+                            <h3>Твой таймер :3</h3>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="slide-card next" data-target="magic-info">
+                    <div class="card-glow"></div>
+                    <div class="slide-content">
+                        <img src="https://i.pinimg.com/736x/f3/dc/e0/f3dce0c2d9120d269a768ff2a3a12543.jpg" alt="Magic" class="slide-img">
+                        <div class="slide-text-wrapper">
+                            <span class="emoji">🌷</span>
+                            <h3>Твое приятное словешко</h3>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="slide-card prev" data-target="stacy-info">
+                    <div class="card-glow"></div>
+                    <div class="slide-content">
+                        <img src="https://i.pinimg.com/736x/dd/bd/67/ddbd67a4d5bee404d970a0419a7df058.jpg" alt="Stacy" class="slide-img">
+                        <div class="slide-text-wrapper">
+                            <span class="emoji">🪷</span>
+                            <h3>Твой уголок атмосферы</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="nav-arrow right" id="nextBtn">→</button>
+        </div>
+
+        <div class="info-section">
+            
+            <div class="info-block active" id="timer-info">
+                <h2>Таймер для принцесс</h2>
+                <p class="description">Эстетичный таймер для королевской продуктивности. Помогает держать фокус на задачах и оставлять время на королевский отдых)</p>
+                <a href="timer.html" class="action-btn">Открыть таймер 👑</a>
+            </div>
+
+            <div class="info-block" id="magic-info">
+                <h2>Советы для королевской крови </h2>
+                <p class="description" id="predictionText">Какой совет для тебя сегодня?</p>
+                <button class="action-btn" id="magicActionBtn">Узнать ✨</button>
+            </div>
+
+            <div class="info-block" id="stacy-info">
+                <h2>Комфортное место</h2>
+                <p class="description">Тут твой собственный уголок вдохновения! Ты можешь здесь посмотреть мотивирующие картинки,добавить их в избранное и даже загрузить! Для твоего недолгого отдыха после концентрации над заданием. После возращайтесь к таймеру,Ваше Высочество)</p>
+                <a href="ugolok.html" class="action-btn">Вдохновится 💖</a>
+            </div>
+
+            <div class="aesthetic-footer">
+                <div class="barcode">||||| | |||| || ||| |||| |</div>
+                <div class="bookmark">🌸</div>
+            </div>
+        </div>
+    </main>
+
+    <nav class="bottom-nav">
+    <a href="index.html" class="nav-item-link">
+        <button class="nav-item active">HOME</button>
+    </a>
+    <a href="pets.html" class="nav-item-link">
+        <button class="nav-item">PETS 🐾</button>
+    </a>
+    <a href="timer.html" class="nav-item-link">
+        <button class="nav-item">TIMER 🎀</button>
+    </a>
+</nav>
+
+    <script>
+    const cards = document.querySelectorAll('.slide-card');
+    const infoBlocks = document.querySelectorAll('.info-block');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    let currentIndex = 0;
+
+    // Функция переключения 3D-слайдера
+    function updateSlider(index) {
+        cards.forEach(card => card.classList.remove('active', 'prev', 'next'));
+        infoBlocks.forEach(block => block.classList.remove('active'));
+
+        const total = cards.length;
+        currentIndex = (index + total) % total;
+        
+        const prevIndex = (currentIndex - 1 + total) % total;
+        const nextIndex = (currentIndex + 1) % total;
+
+        cards[currentIndex].classList.add('active');
+        cards[prevIndex].classList.add('prev');
+        cards[nextIndex].classList.add('next');
+
+        const targetId = cards[currentIndex].getAttribute('data-target');
+        document.getElementById(targetId).classList.add('active');
+    }
+
+    // Слушатели для стрелочек
+    prevBtn.addEventListener('click', () => updateSlider(currentIndex - 1));
+    nextBtn.addEventListener('click', () => updateSlider(currentIndex + 1));
+
+    // Интерактивная логика для кнопки магии и предсказаний
+    const magicActionBtn = document.getElementById('magicActionBtn');
+    const predictionText = document.getElementById('predictionText');
+    const predictions = [
+        "Сегодня твоя интуиция на высоте! Доверяй ей 👑",
+        "Звезды говорят: идеальное время для кодинга и вкусного чая 🌸",
+        "Твоя энергия сияет! Любое дело завершится успехом ✨",
+        "Прекрасный день, чтобы порадовать себя королевским десертом 🍰",
+        "Магия внутри тебя. Включай таймер и покажи, на что способна 🎀",
+        "Кто-то сегодня очень сильно гордится твоими успехами! 🥰",
+        "Фокус и тишина принесут тебе сегодня крутые инсайты 🌌"
+    ];
+
+    if (magicActionBtn) {
+        magicActionBtn.addEventListener('click', () => {
+            const randomIndex = Math.floor(Math.random() * predictions.length);
+            predictionText.style.opacity = 0;
+            
+            setTimeout(() => {
+                predictionText.textContent = predictions[randomIndex];
+                predictionText.style.color = "#ff69b4";
+                predictionText.style.fontWeight = "bold";
+                predictionText.style.opacity = 1;
+            }, 200);
+        });
+    }
+
+    // Запускаем стартовую позицию слайдера
+    updateSlider(0);
+    </script>
+
+    <script>
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js');
+      }
+    </script>
+</body>
+</html>

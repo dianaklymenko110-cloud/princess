@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Галерея принцессы</title>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        /* Специфические стили для этой страницы, чтобы всё было идеально */
+        body {
+            display: block; /* Сбрасываем flex, чтобы контент шел сверху вниз */
+            overflow-y: auto;
+            background: #fff0f5;
+        }
+
+        .pinterest-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 40px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #ffb6c1;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .pinterest-header h1 {
+            color: #ff69b4;
+            font-size: 20px;
+            margin: 0;
+            flex-grow: 1;
+            text-align: center;
+        }
+
+        /* Кнопка назад */
+        .back-btn {
+            color: #ff69b4;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            border: 1px solid #ffb6c1;
+            padding: 6px 16px;
+            border-radius: 20px;
+            background: white;
+            transition: 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #ffb6c1;
+            color: white;
+        }
+
+        /* Переключатель вкладок */
+        .pinterest-tabs {
+            display: flex;
+            gap: 5px;
+            background: rgba(255, 182, 193, 0.2);
+            padding: 4px;
+            border-radius: 20px;
+        }
+
+        .tab-btn {
+            font-family: 'Comfortaa', cursive, sans-serif;
+            background: transparent;
+            border: none;
+            padding: 6px 15px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #db7093;
+            cursor: pointer;
+            border-radius: 15px;
+            transition: 0.3s;
+        }
+
+        .tab-btn.active {
+            background: #ff69b4;
+            color: white;
+        }
+
+        /* СЕТКА ПИНТЕРЕСТ: ровно 4 в ряд, квадраты 1:1 */
+        .pinterest-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); /* Ровно 4 колонки */
+            gap: 15px;
+            padding: 20px 40px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .pin-card {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1; /* Делает карточку идеально квадратной */
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(255, 182, 193, 0.2);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .pin-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 25px rgba(255, 105, 180, 0.3);
+        }
+
+        .pin-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Картинка заполняет квадрат без искажений */
+        }
+
+        /* Оверлей при наведении */
+        .pin-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 12px;
+            box-sizing: border-box;
+        }
+
+        .pin-card:hover .pin-overlay {
+            opacity: 1;
+        }
+
+        .like-btn {
+            align-self: flex-end;
+            background: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+
+        .like-btn.liked {
+            background: #fff0f5;
+        }
+
+        .pin-title {
+            color: white;
+            font-weight: bold;
+            font-size: 13px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+        }
+
+        .empty-msg {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: #db7093;
+            font-style: italic;
+            margin-top: 100px;
+        }
+        /* --- НАДЕЖНЫЕ И КРАСИВЫЕ СТИЛИ ДЛЯ МОДАЛЬНОГО ОКНА --- */
+        .pin-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .pin-modal.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 760px;
+            height: 460px; /* Фиксируем общую высоту карточки */
+            border-radius: 24px;
+            box-shadow: 0 15px 40px rgba(255, 105, 180, 0.2);
+            display: flex; /* Слева картинка, справа текст */
+            overflow: hidden;
+            position: relative;
+            animation: popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.15) forwards;
+        }
+
+        /* Левая половина: Картинка */
+        .modal-left {
+            width: 50%;
+            height: 100%;
+            background: #fafafa;
+        }
+
+        .modal-left img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Правая половина: Инфо и Кнопка */
+        .modal-right {
+            width: 50%;
+            height: 100%;
+            background: #fff0f5;
+            padding: 35px 25px 25px 25px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between; /* Кнопка ВСЕГДА будет прижата к низу */
+        }
+
+        /* Блок с текстом теперь скроллится сам внутри себя, если текста много */
+        .modal-info {
+            flex-grow: 1;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding-right: 5px;
+        }
+
+        /* Стилизуем полосу прокрутки для текста, чтобы она была милой и розовой */
+        .modal-info::-webkit-scrollbar {
+            width: 4px;
+        }
+        .modal-info::-webkit-scrollbar-thumb {
+            background: #ffb6c1;
+            border-radius: 10px;
+        }
+
+        .modal-info h2 {
+            margin: 0 0 12px 0;
+            color: #ff69b4;
+            font-size: 22px;
+            font-family: 'Comfortaa', sans-serif;
+        }
+
+        .modal-info p {
+            margin: 0;
+            color: #6a6a6a;
+            font-size: 13px;
+            line-height: 1.6;
+            font-family: 'Comfortaa', sans-serif;
+        }
+
+        /* Кнопка «Скачать» — железно стоит внизу панели */
+        .download-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Comfortaa', cursive, sans-serif;
+            background: #ffb6c1;
+            color: white;
+            padding: 14px 0;
+            width: 100%;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 18px;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 182, 193, 0.4);
+            transition: all 0.2s ease;
+            text-align: center;
+            box-sizing: border-box;
+            flex-shrink: 0; /* Не дает кнопке сжиматься */
+        }
+
+        .download-btn:hover {
+            background: #ff69b4;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(255, 105, 180, 0.4);
+        }
+
+        /* Кнопка закрытия */
+        .close-modal-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #ffb6c1;
+            color: #ff69b4;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: 0.2s;
+        }
+
+        .close-modal-btn:hover {
+            background: #ff69b4;
+            color: white;
+        }
+
+        @keyframes popUp {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="pinterest-header">
+        <a href="index.html" class="back-btn">← На главную</a>
+        <h1>Уголок принцессок ✨</h1>
+        
+        <div class="pinterest-tabs">
+            <button class="tab-btn active" id="tabAll">Все фото</button>
+            <button class="tab-btn" id="tabFav">Тебе понравилось ❤️</button>
+        </div>
+    </header>
+
+    <main class="pinterest-grid" id="galleryGrid">
+        </main>
+<!-- ВСПЛЫВАЮЩЕЕ ОКНО ДЛЯ ПРОСМОТРА ПИНА -->
+    <div class="pin-modal" id="pinModal">
+        <div class="modal-content">
+            <button class="close-modal-btn" id="closeModal">✕</button>
+            
+            <div class="modal-left">
+                <img src="" id="modalImg" alt="Pin Image">
+            </div>
+            
+            <div class="modal-right">
+                <div class="modal-info">
+                    <h2 id="modalTitle">Заголовок</h2>
+                    <p id="modalDesc">Прелестная фотография,не так ли? Я считаю,что она бы очень дополняла твою галерею и твои фотографии в избранном) Нажми кнопку скачать фотографию и зажав,сможешь скачать! Либо же можешь закинуть в избранное просто нажав на сердце! Приятного просмотра тебе других фото и предупреждаем что эти фото взяты с пинтереста,просто мне хотелось добавить такое окошко себе:3 Давай принцесска! Насладись этими фотографиями,подними себе мотивацию и вперед к нашему прелестному таймеру,который поможет тебе сконцентрироватся на заданиях. ✨🌸</p>
+                </div>
+                <a href="" id="downloadLink" download="stacy-vibe.jpg" class="download-btn">Скачать фото 🎀</a>
+            </div>
+        </div>
+    </div>
+<script>
+    // Проверяем: если ты уже создала массив pinsData выше в коде, мы берем его. 
+    // Если скрипт его не найдет, он просто создаст стандартный список, чтобы ничего не ломалось.
+    if (typeof pinsData === 'undefined') {
+        window.pinsData = [
+            { id: 1, src: "https://i.pinimg.com/736x/b1/16/b0/b116b0a19d2f7d9f70aeefcca59ab6ac.jpg", title: "Вайбб::3" },
+            { id: 2, src: "https://i.pinimg.com/736x/07/04/2b/07042b6ec11a10b74f1484b38b3a5c3b.jpg", title: "Музыка" },
+            { id: 3, src: "https://i.pinimg.com/736x/32/54/ab/3254abd2cff2f3af7f59c22a5414c5ea.jpg", title: "Сакураманкай" },
+            { id: 4, src: "https://i.pinimg.com/736x/28/af/8b/28af8bbd0fb3aa7b4438caa86ab9614c.jpg", title: "Будда" },
+            { id: 5, src: "https://i.pinimg.com/736x/0a/51/e6/0a51e66eaa5dc16dae1dace19fcf97d9.jpg", title: "Ногти" },
+            { id: 6, src: "https://i.pinimg.com/736x/94/68/17/946817a28058e42cff6aca0fb16dc334.jpg", title: "Кореянка" },
+            { id: 7, src: "https://i.pinimg.com/736x/31/bb/76/31bb768699b9fbe92d8adf1e2a59264f.jpg", title: "Блокнот" },
+            { id: 8, src: "https://i.pinimg.com/736x/49/96/72/4996724f14c0f3f0275345e07ecd16c6.jpg", title: "Мотивация" }
+        ];
+    }
+
+    let favorites = JSON.parse(localStorage.getItem('savedFavorites')) || [];
+    const galleryGrid = document.getElementById('galleryGrid');
+    const tabAll = document.getElementById('tabAll');
+    const tabFav = document.getElementById('tabFav');
+    let currentView = 'all';
+
+    // Элементы для всплывающего Pinterest-окна
+    const pinModal = document.getElementById('pinModal');
+    const modalImg = document.getElementById('modalImg');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDesc = document.getElementById('modalDesc');
+    const downloadLink = document.getElementById('downloadLink');
+    const closeModal = document.getElementById('closeModal');
+
+    function renderGallery() {
+        if (!galleryGrid) return;
+        galleryGrid.innerHTML = '';
+        
+        const listToRender = currentView === 'all' 
+            ? pinsData 
+            : pinsData.filter(pin => favorites.includes(pin.id));
+
+        if (listToRender.length === 0) {
+            galleryGrid.innerHTML = `<div class="empty-msg">Здесь пока пусто, принцесса... 🌸</div>`;
+            return;
+        }
+
+        listToRender.forEach(pin => {
+            const isLiked = favorites.includes(pin.id);
+            const pinCard = document.createElement('div');
+            pinCard.className = 'pin-card';
+            
+            // Клик по карточке открывает детальный просмотр
+            pinCard.onclick = () => openPin(pin);
+            
+            pinCard.innerHTML = `
+                <img src="${pin.src}" alt="${pin.title}">
+                <div class="pin-overlay">
+                    <button class="like-btn ${isLiked ? 'liked' : ''}" onclick="event.stopPropagation(); toggleLike(${pin.id})">
+                        ${isLiked ? '❤️' : '🤍'}
+                    </button>
+                    <span class="pin-title">${pin.title}</span>
+                </div>
+            `;
+            galleryGrid.appendChild(pinCard);
+        });
+    }
+
+    // Открытие окна с картинкой и описанием
+    // Открытие окна с картинкой и описанием
+    function openPin(pin) {
+        if (!pinModal) return;
+        modalImg.src = pin.src;
+        modalTitle.textContent = pin.title; "Прелестная фотография,не так ли? Я считаю,что она бы очень дополняла твою галерею и твои фотографии в избранном) Нажми кнопку скачать фотографию и зажав,сможешь скачать! Либо же можешь закинуть в избранное просто нажав на сердце! Приятного просмотра тебе других фото и предупреждаем что эти фото взяты с пинтереста,просто мне хотелось добавить такое окошко себе:3 Давай принцесска! Насладись этими фотографиями,подними себе мотивацию и вперед к нашему прелестному таймеру,который поможет тебе сконцентрироватся на заданиях. ✨🌸"; 
+        
+        // Переписываем поведение кнопки скачать
+        downloadLink.onclick = (e) => {
+            e.preventDefault(); // Отменяем обычный переход по ссылке
+            downloadImage(pin.src, pin.title || 'princess-vibe');
+        };
+        
+        pinModal.classList.add('open');
+    }
+
+    // ХИТРАЯ ФУНКЦИЯ ДЛЯ СКАЧИВАНИЯ ЛЮБЫХ КАРТИНОК
+    async function downloadImage(imageSrc, title) {
+        try {
+            const response = await fetch(imageSrc);
+            const blob = await response.blob(); // Превращаем картинку в изолированный файл
+            const blobUrl = URL.createObjectURL(blob);
+            
+            // Создаем невидимую временную ссылку для скачивания
+            const tempLink = document.createElement('a');
+            tempLink.href = blobUrl;
+            tempLink.download = `${title}.jpg`; // Имя файла при сохранении
+            document.body.appendChild(tempLink);
+            tempLink.click(); // Автоматически кликаем по ней
+            
+            // Удаляем временную ссылку
+            document.body.removeChild(tempLink);
+            URL.revokeObjectURL(blobUrl);
+        } catch (error) {
+            // Если картинку совсем-совсем нельзя скачать кодом, открываем её в новом окне, где можно нажать правой кнопкой мыши -> Сохранить
+            window.open(imageSrc, '_blank');
+        }
+    }
+
+    // Закрытие окна по клику на крестик
+    if (closeModal) {
+        closeModal.addEventListener('click', () => {
+            pinModal.classList.remove('open');
+        });
+    }
+
+    // Закрытие окна по клику на темный фон
+    if (pinModal) {
+        pinModal.addEventListener('click', (e) => {
+            if (e.target === pinModal) {
+                pinModal.classList.remove('remove'); // на всякий случай
+                pinModal.classList.remove('open');
+            }
+        });
+    }
+
+    // Логика лайков (Избранного)
+    window.toggleLike = function(id) {
+        if (favorites.includes(id)) {
+            favorites = favorites.filter(favId => favId !== id);
+        } else {
+            favorites.push(id);
+        }
+        localStorage.setItem('savedFavorites', JSON.stringify(favorites));
+        renderGallery();
+    };
+
+    // Переключение вкладок
+    if (tabAll && tabFav) {
+        tabAll.addEventListener('click', () => {
+            tabAll.classList.add('active');
+            tabFav.classList.remove('active');
+            currentView = 'all';
+            renderGallery();
+        });
+
+        tabFav.addEventListener('click', () => {
+            tabFav.classList.add('active');
+            tabAll.classList.remove('active');
+            currentView = 'fav';
+            renderGallery();
+        });
+    }
+
+    // Запуск приложения
+    renderGallery();
+</script>
+
+<script>
+  // Регистрация Service Worker для PWA (чтобы работало как приложение)
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function(err) {
+      console.log('SW error:', err);
+    });
+  }
+</script>
+</body>
+</html>

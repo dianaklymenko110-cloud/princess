@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stacy's Timer 🎀</title>
+    <!-- Подключаем шрифт Comfortaa -->
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Подключаем внешние стили -->
+    <link rel="stylesheet" href="timer.css">
+</head>
+<body>
+
+    <!-- Шапка страницы -->
+    <header class="header">
+        <a href="index.html" class="back-btn">← Назад</a>
+        <h1>Наши часы & Таймер 🎀</h1>
+    </header>
+
+    <div class="container">
+        
+        <!-- ТЕКУЩЕЕ ВРЕМЯ (Часы) -->
+        <div class="clock-card">
+            <div class="clock-label">Время во всем мире</div>
+            <div class="clock-time" id="liveClock">00:00:00</div>
+        </div>
+
+        <!-- ТАЙМЕР -->
+        <div class="timer-card">
+            <div class="clock-label">Таймер для фокуса</div>
+            <div class="timer-display" id="timerDisplay">25:00</div>
+
+            <!-- Готовые кнопки времени -->
+            <div class="preset-presets">
+                <button class="preset-btn" id="btn5">5 мин</button>
+                <button class="preset-btn" id="btn15">15 мин</button>
+                <button class="preset-btn" id="btn25">25 мин</button>
+            </div>
+
+            <!-- Ввод своего времени -->
+            <div class="custom-input-group">
+                <label for="customMinutes">Свой таймер (мин):</label>
+                <input type="number" id="customMinutes" class="timer-input" min="1" max="180" value="25">
+            </div>
+
+            <!-- Кнопки Старт и Сброс -->
+            <div class="control-btns">
+                <button class="btn btn-start" id="startBtn">Старт</button>
+                <button class="btn btn-reset" id="resetBtn">Сброс</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Подключаем логику из JS-файла -->
+    <script src="timer.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stacy's Cat Care Sim 🐾🎀</title>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="pets.css">
+</head>
+<body>
+
+    <header class="header">
+        <a href="index.html" class="back-btn">← Наа главную</a>
+        <h1>Кошачий Домик 🐾🎀</h1>
+    </header>
+
+    <div class="main-container">
+        
+        <div class="room-view" id="roomView">
+            <div class="room-floor"></div>
+            </div>
+
+        <div class="status-panel">
+            <div class="status-block">
+                <div class="status-label">Баланс</div>
+                <div class="status-val" id="starBal">0 🌟</div>
+            </div>
+            <div class="status-block">
+                <div class="status-label">Корм</div>
+                <div class="status-val" id="foodCount">0 🍗</div>
+            </div>
+            <div class="status-block">
+                <div class="status-label">Всего фокуса</div>
+                <div class="status-val" id="todayFocus">0 мин</div>
+            </div>
+        </div>
+
+        <div class="shop-card">
+            <div class="shop-title">Лавка Уюта 📦</div>
+            <div class="shop-tabs">
+                <button class="tab-btn active" id="tabCatsBtn">Котики</button>
+                <button class="tab-btn" id="tabItemsBtn">Обустройство</button>
+            </div>
+            <div class="shop-items-grid" id="shopGrid"></div>
+        </div>
+
+    </div>
+
+    <script src="pets.js"></script>
+</body>
+</html>
